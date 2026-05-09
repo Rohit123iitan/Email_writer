@@ -18,7 +18,7 @@ and iterative refinement using Groq LLM and Tavily Search API.
 
 ---
 
-![AI Essay Writer Screenshot](assets/Screenshot.png)
+![AI Essay Writer Screenshot](Screenshot.png)
 
 ---
 
