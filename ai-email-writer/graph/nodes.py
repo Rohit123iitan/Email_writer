@@ -24,24 +24,24 @@ def plan_node(state: AgentState) -> dict:
     """Generate essay plan/outline."""
     prompt = f"{PLAN_PROMPT}\n\nTask: {state['task']}"
 
-    response = client.models.generate_content(
+    response = client.chat.completions.create(
         model=model_name,
-        contents=[{"role": "user", "parts": [{"text": prompt}]}]
+        messages=[{"role": "user", "content": prompt}]
     )
-    return {"plan": response.text}
+    return {"plan": response.choices[0].message.content}
 
 
 def research_plan_node(state: AgentState) -> dict:
     """Research and gather content for the initial plan."""
     prompt = f"{RESEARCH_PLAN_PROMPT}\n\nTask: {state['task']}"
 
-    response = client.models.generate_content(
+    response = client.chat.completions.create(
         model=model_name,
-        contents=[{"role": "user", "parts": [{"text": prompt}]}]
+        messages=[{"role": "user", "content": prompt}]
     )
 
     # Parse the response to extract queries (simplified approach)
-    content = response.text
+    content = response.choices[0].message.content
     queries = []
     for line in content.split('\n'):
         line = line.strip()
@@ -64,12 +64,12 @@ def generation_node(state: AgentState) -> dict:
     prompt = WRITER_PROMPT.format(content=content)
     full_prompt = f"{prompt}\n\nTask: {state['task']}\n\nPlan: {state['plan']}"
 
-    response = client.models.generate_content(
+    response = client.chat.completions.create(
         model=model_name,
-        contents=[{"role": "user", "parts": [{"text": full_prompt}]}]
+        messages=[{"role": "user", "content": full_prompt}]
     )
     return {
-        "draft": response.text,
+        "draft": response.choices[0].message.content,
         "revision_number": state.get("revision_number", 1) + 1
     }
 
@@ -78,24 +78,24 @@ def reflection_node(state: AgentState) -> dict:
     """Generate critique of the essay."""
     prompt = f"{REFLECTION_PROMPT}\n\nEssay: {state['draft']}"
 
-    response = client.models.generate_content(
+    response = client.chat.completions.create(
         model=model_name,
-        contents=[{"role": "user", "parts": [{"text": prompt}]}]
+        messages=[{"role": "user", "content": prompt}]
     )
-    return {"critique": response.text}
+    return {"critique": response.choices[0].message.content}
 
 
 def research_critique_node(state: AgentState) -> dict:
     """Research and gather content based on critique."""
     prompt = f"{RESEARCH_CRITIQUE_PROMPT}\n\nCritique: {state['critique']}"
 
-    response = client.models.generate_content(
+    response = client.chat.completions.create(
         model=model_name,
-        contents=[{"role": "user", "parts": [{"text": prompt}]}]
+        messages=[{"role": "user", "content": prompt}]
     )
 
     # Parse the response to extract queries (simplified approach)
-    content = response.text
+    content = response.choices[0].message.content
     queries = []
     for line in content.split('\n'):
         line = line.strip()

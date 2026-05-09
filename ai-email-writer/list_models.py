@@ -1,18 +1,18 @@
-import google.generativeai as genai
+from groq import Groq
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
-api_key = os.getenv('GEMINI_API_KEY')
+api_key = os.getenv('GROQ_API_KEY')
 print(f"API Key found: {api_key is not None}")
 
 if api_key:
-    genai.configure(api_key=api_key)
+    client = Groq(api_key=api_key)
     try:
-        models = genai.list_models()
+        models = client.models.list()
         print("Available models:")
-        for m in models:
-            print(f"- {m.name}")
+        for m in models.data:
+            print(f"- {m.id}")
     except Exception as e:
         print(f"Error: {e}")
 else:
