@@ -60,9 +60,14 @@ def main():
                         all_steps.append(step)
 
                     if all_steps:
-                        final_state = all_steps[-1]
+                        final_state = {}
+                        for step in all_steps:
+                            if isinstance(step, dict):
+                                for node_data in step.values():
+                                    if isinstance(node_data, dict):
+                                        final_state.update(node_data)
+
                         if final_state:
-                            final_content = final_state
                             with output_container.container():
                                 st.success("✅ Essay generation complete!")
                                 tab1, tab2, tab3 = st.tabs(
@@ -71,19 +76,19 @@ def main():
                                 with tab1:
                                     st.text_area(
                                         "Final Essay",
-                                        value=final_content.get("draft", ""),
+                                        value=final_state.get("draft", ""),
                                         height=300,
                                     )
                                 with tab2:
                                     st.text_area(
                                         "Plan",
-                                        value=final_content.get("plan", ""),
+                                        value=final_state.get("plan", ""),
                                         height=200,
                                     )
                                 with tab3:
                                     st.text_area(
                                         "Critique",
-                                        value=final_content.get("critique", ""),
+                                        value=final_state.get("critique", ""),
                                         height=200,
                                     )
                 except Exception as e:
